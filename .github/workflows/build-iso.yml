@@ -35,34 +35,49 @@ permissions:
   contents: write
 
 jobs:
+  prepare:
+    name: Prepare build matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Filter matrix
+        id: set-matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EDITION: ${{ inputs.edition || 'all' }}
+          ARCH: ${{ inputs.arch || 'all' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          full = [
+              {"edition": "workstation", "target": "iso-workstation", "arch": "aarch64", "runner": "ubuntu-24.04-arm"},
+              {"edition": "workstation", "target": "iso-workstation", "arch": "x86_64",  "runner": "ubuntu-24.04"},
+              {"edition": "server",      "target": "iso-server",      "arch": "aarch64", "runner": "ubuntu-24.04-arm"},
+              {"edition": "server",      "target": "iso-server",      "arch": "x86_64",  "runner": "ubuntu-24.04"},
+          ]
+
+          if os.environ.get("EVENT_NAME") == "workflow_dispatch":
+              ed = os.environ.get("EDITION", "all")
+              ar = os.environ.get("ARCH", "all")
+              selected = [m for m in full if (ed == "all" or m["edition"] == ed) and (ar == "all" or m["arch"] == ar)]
+          else:
+              selected = full
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"matrix={json.dumps(selected)}\n")
+          PY
+
   build:
+    needs: prepare
     name: Build ${{ matrix.edition }} (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - edition: workstation
-            target: iso-workstation
-            arch: aarch64
-            runner: ubuntu-24.04-arm
-          - edition: workstation
-            target: iso-workstation
-            arch: x86_64
-            runner: ubuntu-24.04
-          - edition: server
-            target: iso-server
-            arch: aarch64
-            runner: ubuntu-24.04-arm
-          - edition: server
-            target: iso-server
-            arch: x86_64
-            runner: ubuntu-24.04
-    if: >-
-      (github.event_name != 'workflow_dispatch') ||
-      ((inputs.edition == 'all' || inputs.edition == matrix.edition) &&
-       (inputs.arch == 'all' || inputs.arch == matrix.arch))
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
 
     steps:
       - uses: actions/checkout@v4
