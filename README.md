@@ -49,6 +49,7 @@ Details: [docs/building.md](docs/building.md).
 
 - [docs/product.md](docs/product.md): goals, scope, decisions, open questions.
 - [docs/building.md](docs/building.md): building and testing on macOS.
+- [docs/omarchy-kvm.md](docs/omarchy-kvm.md): visual VM testing on `omarchy` (KVM + VNC over LAN/Tailscale).
 - [docs/features.md](docs/features.md): what each installer choice includes, and the options to change it.
 - [docs/installer.md](docs/installer.md): the ISO, the installer's choices, how to add one.
 - [docs/server-iso.md](docs/server-iso.md): the Tanix Server ISO and its text installer.
