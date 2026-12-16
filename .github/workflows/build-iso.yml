@@ -87,7 +87,7 @@ jobs:
 
       # GitHub-hosted runners start with ~14-18 GB free; NixOS ISO builds need ~25+ GB.
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v3
+        uses: jlumbroso/free-disk-space@main
         with:
           android: true
           dotnet: true
