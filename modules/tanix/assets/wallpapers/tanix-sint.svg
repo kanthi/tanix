@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <radialGradient id="waveGlow" cx="74%" cy="84%" r="68%">
+      <stop offset="0%" stop-color="#252A34" stop-opacity="0.92"/>
+      <stop offset="52%" stop-color="#15181F" stop-opacity="0.74"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="topSheen" cx="22%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#111319" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="filmGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.72  0 0 0 0 0.76  0 0 0 0 0.84  0 0 0 0.14 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <linearGradient id="ringTone" x1="16%" y1="90%" x2="84%" y2="10%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#D1D6E0" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+    <clipPath id="waveClip">
+      <path d="M 0 1740 C 980 1540, 1860 1520, 2640 940 C 3140 570, 3530 270, 3840 0 L 3840 2160 L 0 2160 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="3840" height="2160" fill="#000000"/>
+  <rect width="3840" height="2160" fill="url(#topSheen)"/>
+
+  <!-- Diagonal sweeping dark charcoal grain wave -->
+  <g clip-path="url(#waveClip)">
+    <rect width="3840" height="2160" fill="url(#waveGlow)"/>
+    <rect width="3840" height="2160" fill="#FFFFFF" filter="url(#filmGrain)" opacity="0.52"/>
+  </g>
+
+  <!-- Centered monochrome Sint ring + subtle Tanix slash mark -->
+  <g transform="translate(1920, 1080)">
+    <circle cx="0" cy="0" r="196" fill="none" stroke="url(#ringTone)" stroke-width="56"/>
+    <path d="M -148 -182 C -58 -68, 58 68, 148 182" stroke="#000000" stroke-width="44" stroke-linecap="round"/>
+    <path d="M -142 -176 C -52 -62, 62 62, 142 176" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.92"/>
+  </g>
+</svg>

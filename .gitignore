@@ -1,0 +1,39 @@
+.DS_Store
+
+# Nix build outputs (symlinks into /nix/store) and direnv cache
+result
+result-*
+.direnv/
+
+# Built images
+*.iso
+*.qcow2
+*.img
+*.raw
+*.vmdk
+build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local build/check outputs
+installer-extensions
+dist/
+*.sha256
+
+# Regenerable icon preview artifacts
+branding/icon-themes/preview.html
+branding/icon-themes/*-mobile-pages/
+branding/icon-themes/mobile-pages/
+branding/icon-themes/*-sheet.svg
+
+
+
+# Dated icon backups
+branding/icons-backup-*/

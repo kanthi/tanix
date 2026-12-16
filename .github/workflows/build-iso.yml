@@ -1,0 +1,151 @@
+# Builds Tanix Workstation and Tanix Server ISOs natively on GitHub Actions
+# (aarch64 + x86_64) and publishes them to GitHub Releases.
+#
+# - Triggered automatically on version tags (`v*`) or manually via Actions tab.
+# - Server ISOs (~530 MB) are uploaded as single `.iso` files.
+# - Workstation ISOs (~3 GB, over GitHub's 2 GiB per-asset limit) are split
+#   into 1.9 GB parts (`*.iso.part-*`) alongside a `.sha256` checksum of the
+#   full ISO, with a one-line reassemble command in the release notes.
+name: Build & Release ISOs
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition to build"
+        type: choice
+        default: all
+        options:
+          - all
+          - workstation
+          - server
+      arch:
+        description: "Architecture to build"
+        type: choice
+        default: all
+        options:
+          - all
+          - aarch64
+          - x86_64
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.edition }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - edition: workstation
+            target: iso-workstation
+            arch: aarch64
+            runner: ubuntu-24.04-arm
+          - edition: workstation
+            target: iso-workstation
+            arch: x86_64
+            runner: ubuntu-24.04
+          - edition: server
+            target: iso-server
+            arch: aarch64
+            runner: ubuntu-24.04-arm
+          - edition: server
+            target: iso-server
+            arch: x86_64
+            runner: ubuntu-24.04
+    if: >-
+      (github.event_name != 'workflow_dispatch') ||
+      ((inputs.edition == 'all' || inputs.edition == matrix.edition) &&
+       (inputs.arch == 'all' || inputs.arch == matrix.arch))
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # GitHub-hosted runners start with ~14-18 GB free; NixOS ISO builds need ~25+ GB.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v3
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: false
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Check installer choices
+        if: matrix.edition == 'workstation'
+        run: |
+          nix build .#installer-extensions -o installer-extensions
+          nix shell --inputs-from . nixpkgs#python3 -c python3 scripts/check_desktops.py \
+            installer-extensions/lib/calamares/modules/nixos/main.py .
+
+      - name: Build ISO
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="latest"
+          fi
+          ISO_NAME="tanix-${{ matrix.edition }}-${TAG}-${{ matrix.arch }}.iso"
+
+          nix build ".#${{ matrix.target }}" -L
+          mkdir -p dist
+          cp -L result/iso/*.iso "dist/${ISO_NAME}"
+          (cd dist && sha256sum "${ISO_NAME}" > "${ISO_NAME}.sha256")
+          ls -lh "dist/${ISO_NAME}"
+
+          # GitHub Releases caps individual assets at 2 GiB (2048 MiB).
+          SIZE_BYTES=$(stat -c%s "dist/${ISO_NAME}")
+          MAX_BYTES=$((2000 * 1024 * 1024))
+          if [ "$SIZE_BYTES" -gt "$MAX_BYTES" ]; then
+            echo "ISO exceeds 2 GB; splitting into 1900 MiB parts..."
+            (cd dist && split -b 1900M "${ISO_NAME}" "${ISO_NAME}.part-" && rm -f "${ISO_NAME}")
+          fi
+          ls -lh dist/
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="latest"
+            TITLE="Tanix Latest Snapshot"
+            PRERELEASE_FLAG="--prerelease"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            TITLE="Tanix ${TAG}"
+            PRERELEASE_FLAG=""
+          fi
+
+          NOTES=$(cat <<'EOF'
+          ## Tanix ISOs
+
+          - **Tanix Workstation** (`tanix-workstation-*`): Graphical live/installer ISO (KDE Plasma with Tanix Sint/Kiwi, KDEKute, Hyprland, Security Edition, and Server presets via Calamares).
+          - **Tanix Server** (`tanix-server-*`): Lightweight (~530 MB) headless text-installer ISO.
+
+          ### Reassembling split Workstation ISOs
+          GitHub Releases limits individual files to 2 GiB, so Workstation ISOs are split into `.part-*` files. Download all parts and the `.sha256` file for your architecture, then run:
+
+          ```sh
+          cat tanix-workstation-<tag>-<arch>.iso.part-* > tanix-workstation-<tag>-<arch>.iso
+          sha256sum -c tanix-workstation-<tag>-<arch>.iso.sha256
+          ```
+          EOF
+          )
+
+          # Create the release if it doesn't exist yet (ignore race across parallel matrix jobs).
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TITLE" --notes "$NOTES" $PRERELEASE_FLAG || true
+          fi
+
+          gh release upload "$TAG" dist/* --clobber
