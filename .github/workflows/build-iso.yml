@@ -18,6 +18,7 @@ on:
         options:
           - all
           - workstation
+          - live-lite
           - server
       arch:
         description: "Architecture to build"
@@ -54,6 +55,8 @@ jobs:
           full = [
               {"edition": "workstation", "target": "iso-workstation", "arch": "aarch64", "runner": "ubuntu-24.04-arm"},
               {"edition": "workstation", "target": "iso-workstation", "arch": "x86_64",  "runner": "ubuntu-24.04"},
+              {"edition": "live-lite",   "target": "iso-live-lite",   "arch": "aarch64", "runner": "ubuntu-24.04-arm"},
+              {"edition": "live-lite",   "target": "iso-live-lite",   "arch": "x86_64",  "runner": "ubuntu-24.04"},
               {"edition": "server",      "target": "iso-server",      "arch": "aarch64", "runner": "ubuntu-24.04-arm"},
               {"edition": "server",      "target": "iso-server",      "arch": "x86_64",  "runner": "ubuntu-24.04"},
           ]
