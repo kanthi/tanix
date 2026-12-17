@@ -8,15 +8,21 @@
   imports = [ ./iso.nix ];
 
   isoImage.isoBaseName = lib.mkForce "tanix-live-lite";
-  isoImage.squashfsCompression = lib.mkForce "zstd -Xcompression-level 19";
+  # XZ with 100% dict size compresses ~18-25% smaller than zstd-19 to stay under
+  # GitHub Releases' 2 GiB single-asset limit.
+  isoImage.squashfsCompression = lib.mkForce "xz -Xdict-size 100%";
 
-  # Drop large hardware firmware blobs (~400-600 MB) not needed in VM testing.
+  # Drop large hardware firmware blobs (~400-600 MB) and ZFS (~60 MB) not needed in VM testing.
   hardware.enableRedistributableFirmware = lib.mkForce false;
+  boot.supportedFilesystems.zfs = lib.mkForce false;
 
-  # Drop docs/manuals and Firefox (~250-300 MB).
+  # Drop docs/manuals, Firefox (~250-300 MB), and alternate DE presets (keep Sint default).
   documentation.enable = lib.mkForce false;
   documentation.nixos.enable = lib.mkForce false;
+  documentation.doc.enable = lib.mkForce false;
   programs.firefox.enable = lib.mkForce false;
+  tanix.kiwi.enable = lib.mkForce false;
+  tanix.kdekute.enable = lib.mkForce false;
 
   # Keep only Calamares on the live desktop (drop gparted).
   systemd.tmpfiles.settings."10-installer-desktop" = lib.mkForce {

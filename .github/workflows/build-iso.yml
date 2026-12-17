@@ -1,9 +1,9 @@
-# Builds Tanix Workstation and Tanix Server ISOs natively on GitHub Actions
+# Builds Tanix Workstation, Live-Lite, and Server ISOs natively on GitHub Actions
 # (aarch64 + x86_64) and publishes them to GitHub Releases.
 #
-# - Triggered automatically on version tags (`v*`) or manually via Actions tab.
-# - Server ISOs (~530 MB) are uploaded as single `.iso` files.
-# - Workstation ISOs (~3 GB, over GitHub's 2 GiB per-asset limit) are split
+# - Triggered manually only (`workflow_dispatch` via the Actions tab or `gh workflow run`).
+# - Server ISOs (~530 MB) and Live-Lite ISOs (< 2 GB) are uploaded as single `.iso` files.
+# - Full Workstation ISOs (~3 GB, over GitHub's 2 GiB per-asset limit) are split
 #   into 1.9 GB parts (`*.iso.part-*`) alongside a `.sha256` checksum of the
 #   full ISO, with a one-line reassemble command in the release notes.
 name: Build & Release ISOs
@@ -28,9 +28,10 @@ on:
           - all
           - aarch64
           - x86_64
-  push:
-    tags:
-      - "v*"
+      tag:
+        description: "Release tag (use 'latest' for pre-release snapshot)"
+        type: string
+        default: latest
 
 permissions:
   contents: write
@@ -110,10 +111,7 @@ jobs:
 
       - name: Build ISO
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            TAG="latest"
-          fi
+          TAG="${{ inputs.tag || 'latest' }}"
           ISO_NAME="tanix-${{ matrix.edition }}-${TAG}-${{ matrix.arch }}.iso"
 
           nix build ".#${{ matrix.target }}" -L
@@ -135,12 +133,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            TAG="latest"
+          TAG="${{ inputs.tag || 'latest' }}"
+          if [ "$TAG" = "latest" ]; then
             TITLE="Tanix Latest Snapshot"
             PRERELEASE_FLAG="--prerelease"
           else
-            TAG="${GITHUB_REF_NAME}"
             TITLE="Tanix ${TAG}"
             PRERELEASE_FLAG=""
           fi
