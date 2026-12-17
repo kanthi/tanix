@@ -1,10 +1,32 @@
-# Tanix
+<p align="center">
+  <img src="branding/triad/lockups/h-blue-on-navy.svg" alt="Tanix" width="720" />
+</p>
 
-A custom Linux distro built on NixOS. One flake builds one ISO that boots into a live desktop and can install Tanix from there.
+<h1 align="center">Tanix</h1>
+
+<p align="center">
+  A custom Linux distro built on NixOS. One flake builds one ISO that boots into a live desktop and can install Tanix from there.
+</p>
 
 Status: `wip`. The ISO builds and boots (arm64), and a server install was tested end to end in VMware Fusion. The other installer choices are not yet install-tested; see [AGENT_WORKLOG.md](AGENT_WORKLOG.md).
 
 Sibling project: [Tanux](../tanux/), the Fedora-based distro. The two are independent and share no code.
+
+## Branding & Look
+
+Tanix uses the **Tanix Triad** mark — three isometric Ts turning around an empty centre — across the boot menu, Plymouth boot splash, KDE KSplash login screen, Calamares installer, system icon, and wallpapers.
+
+| Live Session & Installer | Boot & Login Splash |
+| :---: | :---: |
+| ![Tanix live session and installer](docs/screenshots/triad-installer-welcome.png) | ![Tanix Triad boot splash](docs/screenshots/triad-boot-splash.png) |
+
+| Triad Mark (Blue) | App Tile | Triad Mark (Ember) |
+| :---: | :---: | :---: |
+| <img src="branding/triad/mark/triad-blue.svg" alt="Tanix Triad Blue" width="96" /> | <img src="branding/triad/app/tile-blue-512.png" alt="Tanix App Tile" width="96" /> | <img src="branding/triad/mark/triad-ember.svg" alt="Tanix Triad Ember" width="96" /> |
+
+- **Palette:** Navy `#0A1030`, Deep Blue `#1A379E`, Sky Blue `#6A9BFF`, Frost `#C9D8FF` (plus Ember, Crimson, and Gold variants).
+- **Desktop:** **Tanix Sint** dark/light KDE Plasma Look-and-Feel (`tanix-sint` matte style, `tanix-icon-theme-sint` icons, top menu bar, floating dock, and `org.tanix.sint.controlcenter`).
+- **Details:** See [docs/branding.md](docs/branding.md) and [branding/triad/README.md](branding/triad/README.md).
 
 ## What you get
 
@@ -41,7 +63,8 @@ Details: [docs/building.md](docs/building.md).
 | `installer/` | Changes to the Calamares installer: choices, branding, patch; `installer/server/` is the Server ISO's text installer |
 | `scripts/` | Build, check, builder setup and test VM scripts |
 | `.github/workflows/` | Automatic ISO build, prepared but not active (see docs/building.md) |
-| `icon/` | The Tanix app icon (source of the logo) |
+| `branding/` | Tanix Triad mark, lockups, app tiles, icon themes, and branding generators |
+| `icon/` | Legacy/variant app icon concepts and exports |
 | `docs/` | Documentation, listed below |
 | `build/` | Scratch output; ignored by git. ISOs and test VMs go to `~/Workspace/FusionVMs/tanix` instead (see docs/building.md). |
 
@@ -54,4 +77,5 @@ Details: [docs/building.md](docs/building.md).
 - [docs/installer.md](docs/installer.md): the ISO, the installer's choices, how to add one.
 - [docs/server-iso.md](docs/server-iso.md): the Tanix Server ISO and its text installer.
 - [docs/branding.md](docs/branding.md): what is branded, where, and how to change it.
+- [branding/triad/README.md](branding/triad/README.md): the Tanix Triad mark, lockups, app tiles, and colourways.
 - [AGENT_WORKLOG.md](AGENT_WORKLOG.md): current state and history for whoever works on this next.
