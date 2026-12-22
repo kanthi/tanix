@@ -120,7 +120,7 @@ let
       }
       ''
         mkdir -p $out/share/icons
-        for t in tanix-icon-theme-kiwi tanix-minimal tanix-minimal-3d tanix-glass tanix-minimal-skue; do
+        for t in tanix-icon-theme-kiwi tanix-minimal tanix-minimal-3d tanix-glass tanix-minimal-skue cx-dimensional cx-modern cx-heritage cx-carbon-hardware cx-carbon cx-dune cx-signal cx-skeu-dark cx-skeu-light cx-skue-sqared-dark cx-skue-sqared-light; do
           cp -rd ${./assets/icons}/$t $out/share/icons/
         done
 
@@ -191,6 +191,18 @@ let
   b2fGlassStyle = pkgs.runCommand "tanix-b2f-glass-style" { } ''
     mkdir -p $out/share/plasma/desktoptheme
     cp -r ${./assets/plasma/desktoptheme/b2f-glass} $out/share/plasma/desktoptheme/b2f-glass
+  '';
+
+  cxPlasmaThemes = pkgs.runCommand "tanix-cx-plasma-themes" { } ''
+    mkdir -p $out/share/plasma/desktoptheme $out/share/plasma/look-and-feel $out/share/color-schemes
+    for dt in cx-carbon cx-dune cx-signal cx-skeu-dark cx-skeu-light; do
+      cp -rd ${./assets/plasma/desktoptheme}/$dt $out/share/plasma/desktoptheme/$dt
+    done
+    for laf in org.tanux.cx-skeu-dark org.tanux.cx-skeu-light org.tanux.cx-skue-sqared-dark org.tanux.cx-skue-sqared-light; do
+      cp -rd ${./assets/plasma/look-and-feel}/$laf $out/share/plasma/look-and-feel/$laf
+    done
+    cp ${./assets/plasma/desktoptheme/cx-skeu-dark/colors} $out/share/color-schemes/CXSkeuDark.colors
+    cp ${./assets/plasma/desktoptheme/cx-skeu-light/colors} $out/share/color-schemes/CXSkeuLight.colors
   '';
 
   # Tanix Plasma boot/login splash screen (org.tanix.splash): replaces the
@@ -354,6 +366,17 @@ in
     type = lib.types.enum [
       "tanix-icon-theme-sint"
       "tanix-icon-theme-kiwi"
+      "cx-dimensional"
+      "cx-modern"
+      "cx-heritage"
+      "cx-carbon-hardware"
+      "cx-carbon"
+      "cx-dune"
+      "cx-signal"
+      "cx-skeu-dark"
+      "cx-skeu-light"
+      "cx-skue-sqared-dark"
+      "cx-skue-sqared-light"
       "b2f"
       "KDE-Modern-Classic"
       "tanix-minimal-3d"
@@ -364,10 +387,13 @@ in
     ];
     default = "tanix-icon-theme-sint";
     description = ''
-      Default icon theme on KDE Plasma: "tanix-icon-theme-sint" (freeform
+      Default icon theme on KDE Plasma: "tanix-icon-theme-sint" (straight-facing
       2.5D object icons paired with crisp monochrome status icons, default),
-      "tanix-icon-theme-kiwi", "b2f", "KDE-Modern-Classic", "tanix-minimal-skue",
-      "tanix-glass", "tanix-minimal-3d", "tanix-minimal", or stock "breeze".
+      "cx-dimensional", "cx-modern", "cx-heritage", "cx-carbon-hardware",
+      "cx-carbon", "cx-dune", "cx-signal", "cx-skeu-dark", "cx-skeu-light",
+      "cx-skue-sqared-dark", "cx-skue-sqared-light", "tanix-icon-theme-kiwi",
+      "b2f", "KDE-Modern-Classic", "tanix-minimal-skue", "tanix-glass",
+      "tanix-minimal-3d", "tanix-minimal", or stock "breeze".
       All themes are installed so users can switch in System Settings.
     '';
   };
@@ -490,9 +516,13 @@ in
 
         environment.systemPackages = [
           iconThemes
+          cxPlasmaThemes
           tanixSplash
         ];
-        environment.pathsToLink = [ "/share/plasma" ];
+        environment.pathsToLink = [
+          "/share/plasma"
+          "/share/color-schemes"
+        ];
       }
 
       (lib.mkIf (!config.tanix.kdekute.enable && glassDock) {
