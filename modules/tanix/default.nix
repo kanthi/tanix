@@ -96,6 +96,13 @@ let
         install_photo "yellowstone-reflection" "Yellowstone Sunrise Reflection" "3840x2560" "CC0-1.0" "National Park Service"
         install_photo "observatory-comet" "Observatory & Comet Tsuchinshan-ATLAS" "3840x2560" "CC-BY-SA-4.0" "Whyistheskyblue1"
         install_photo "bozjyra-cliffs" "Bozjyra Chalk Cliffs" "3840x1920" "CC-BY-SA-4.0" "Максат79"
+
+        for img in ${./assets/wallpapers}/tanux-*.jpg; do
+          [ -f "$img" ] || continue
+          id="$(basename "$img" .jpg)"
+          title="$(printf '%s' "$id" | sed -E 's/-/ /g; s/\b(.)/\u\1/g')"
+          install_photo "$id" "$title" "3840x2160" "MIT" "Tanux"
+        done
       '';
 
   wallpaper = "${wallpapers}/share/backgrounds/tanix/tanix-${cfg.wallpaper}.png";

@@ -120,8 +120,29 @@ let
       }
       ''
         mkdir -p $out/share/icons
-        for t in tanix-icon-theme-kiwi tanix-minimal tanix-minimal-3d tanix-glass tanix-minimal-skue cx-dimensional cx-modern cx-heritage cx-carbon-hardware cx-carbon cx-dune cx-signal cx-skeu-dark cx-skeu-light cx-skue-sqared-dark cx-skue-sqared-light; do
+        for t in \
+          agy-plush agy-plush-dark agy-toka agy-toka-dark \
+          cx-frost cx-frost-dark cx-frost-mono cx-frost-mono-dark \
+          cx-splash cx-splash-dark cx-splash-mono cx-splash-mono-dark \
+          cx-toka cx-toka-dark cx-simple cx-simple-dark \
+          tanix-icon-theme-kiwi tanix-minimal tanix-minimal-3d tanix-glass tanix-minimal-skue \
+          cx-dimensional cx-modern cx-heritage cx-carbon-hardware cx-carbon cx-dune cx-signal \
+          cx-skeu-dark cx-skeu-light cx-skue-sqared-dark cx-skue-sqared-light; do
           cp -rd ${./assets/icons}/$t $out/share/icons/
+        done
+
+        # Retain both desktop ID spellings when the source tree was synced from macOS.
+        for theme in $out/share/icons/cx-frost*; do
+          chmod -R u+w "$theme"
+          for size in scalable 16x16 22x22; do
+            dir="$theme/$size/apps"
+            [ -d "$dir" ] || continue
+            for suffix in .svg -symbolic.svg; do
+              [ -e "$dir/Alacritty$suffix" ] && ln -sf "Alacritty$suffix" "$dir/alacritty$suffix"
+              [ -e "$dir/clock$suffix" ] && ln -sf "clock$suffix" "$dir/org.gnome.Clocks$suffix"
+              [ -e "$dir/clock$suffix" ] && ln -sf "clock$suffix" "$dir/org.gnome.clocks$suffix"
+            done
+          done
         done
 
         # Center tanix-icon-theme-kiwi status icons into an optical ~14.5px box inside
@@ -195,12 +216,36 @@ let
 
   cxPlasmaThemes = pkgs.runCommand "tanix-cx-plasma-themes" { } ''
     mkdir -p $out/share/plasma/desktoptheme $out/share/plasma/look-and-feel $out/share/color-schemes
-    for dt in cx-carbon cx-dune cx-signal cx-skeu-dark cx-skeu-light; do
+    for dt in \
+      agy-toka-dark agy-toka-light \
+      cx-frost-dark cx-frost-light cx-frost-mono-dark cx-frost-mono-light \
+      cx-splash-dark cx-splash-light cx-splash-mono-dark cx-splash-mono-light \
+      cx-toka-dark cx-toka-light \
+      cx-carbon cx-dune cx-signal cx-skeu-dark cx-skeu-light; do
       cp -rd ${./assets/plasma/desktoptheme}/$dt $out/share/plasma/desktoptheme/$dt
     done
-    for laf in org.tanux.cx-skeu-dark org.tanux.cx-skeu-light org.tanux.cx-skue-sqared-dark org.tanux.cx-skue-sqared-light; do
+    for laf in \
+      org.tanux.agy-toka-dark org.tanux.agy-toka-light \
+      org.tanux.cx-frost-dark org.tanux.cx-frost-light org.tanux.cx-frost-mono-dark org.tanux.cx-frost-mono-light \
+      org.tanux.cx-splash-dark org.tanux.cx-splash-light org.tanux.cx-splash-mono-dark org.tanux.cx-splash-mono-light \
+      org.tanux.cx-toka-dark org.tanux.cx-toka-light \
+      org.tanux.cx-simple-dark org.tanux.cx-simple-light \
+      org.tanux.cx-skeu-dark org.tanux.cx-skeu-light \
+      org.tanux.cx-skue-sqared-dark org.tanux.cx-skue-sqared-light; do
       cp -rd ${./assets/plasma/look-and-feel}/$laf $out/share/plasma/look-and-feel/$laf
     done
+    cp ${./assets/plasma/desktoptheme/agy-toka-dark/colors} $out/share/color-schemes/AgyTokaDark.colors
+    cp ${./assets/plasma/desktoptheme/agy-toka-light/colors} $out/share/color-schemes/AgyTokaLight.colors
+    cp ${./assets/plasma/desktoptheme/cx-frost-dark/colors} $out/share/color-schemes/CXFrostDark.colors
+    cp ${./assets/plasma/desktoptheme/cx-frost-light/colors} $out/share/color-schemes/CXFrostLight.colors
+    cp ${./assets/plasma/desktoptheme/cx-frost-mono-dark/colors} $out/share/color-schemes/CXFrostMonoDark.colors
+    cp ${./assets/plasma/desktoptheme/cx-frost-mono-light/colors} $out/share/color-schemes/CXFrostMonoLight.colors
+    cp ${./assets/plasma/desktoptheme/cx-splash-dark/colors} $out/share/color-schemes/CXSplashDark.colors
+    cp ${./assets/plasma/desktoptheme/cx-splash-light/colors} $out/share/color-schemes/CXSplashLight.colors
+    cp ${./assets/plasma/desktoptheme/cx-splash-mono-dark/colors} $out/share/color-schemes/CXSplashMonoDark.colors
+    cp ${./assets/plasma/desktoptheme/cx-splash-mono-light/colors} $out/share/color-schemes/CXSplashMonoLight.colors
+    cp ${./assets/plasma/desktoptheme/cx-toka-dark/colors} $out/share/color-schemes/CXTokaDark.colors
+    cp ${./assets/plasma/desktoptheme/cx-toka-light/colors} $out/share/color-schemes/CXTokaLight.colors
     cp ${./assets/plasma/desktoptheme/cx-skeu-dark/colors} $out/share/color-schemes/CXSkeuDark.colors
     cp ${./assets/plasma/desktoptheme/cx-skeu-light/colors} $out/share/color-schemes/CXSkeuLight.colors
   '';
@@ -364,6 +409,22 @@ in
 {
   options.tanix.desktop.iconTheme = lib.mkOption {
     type = lib.types.enum [
+      "agy-plush-dark"
+      "agy-plush"
+      "agy-toka-dark"
+      "agy-toka"
+      "cx-frost-dark"
+      "cx-frost"
+      "cx-frost-mono-dark"
+      "cx-frost-mono"
+      "cx-splash-dark"
+      "cx-splash"
+      "cx-splash-mono-dark"
+      "cx-splash-mono"
+      "cx-toka-dark"
+      "cx-toka"
+      "cx-simple-dark"
+      "cx-simple"
       "tanix-icon-theme-sint"
       "tanix-icon-theme-kiwi"
       "cx-dimensional"
